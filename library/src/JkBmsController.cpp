@@ -74,9 +74,9 @@ CellInfoFuture Controller::readCellsState() {
     pendingCellInfoRequest = std::make_unique<CellInfoPromise>();
     auto result = requestCellInfoPeriodicUpdates();
     if (result != CONTROLLER_ERROR_SUCCESS) {
-        pendingCellInfoRequest->set_value(
-            Expected<CellInfoResponse, ControllerError>(
-                result));
+        CellInfoResponse errorResponse;
+        errorResponse.error = result;
+        pendingCellInfoRequest->set_value(errorResponse);
         return pendingCellInfoRequest->get_future();
     }
     return pendingCellInfoRequest->get_future();
@@ -139,7 +139,10 @@ void Controller::handleResponse(const JkBmsDataBuffer data) noexcept {
                 break;
             case ResponseType::CELL_INFO:
                 {
-                    JkBmsDataBuffer cellBuffer = {responseBuffer.data(), (uint16_t)responseBuffer.size()};
+                    JkBmsDataBuffer cellBuffer = {
+                        responseBuffer.data(), 
+                        (uint16_t)responseBuffer.size()
+                    };
                     handleCellInfoResponse(cellBuffer);
                 }
                 break;
@@ -167,16 +170,17 @@ void Controller::handleDeviceInfoResponse(const ::JkBmsDataBuffer data) noexcept
 
 void Controller::handleCellInfoResponse(const JkBmsDataBuffer data) noexcept
 {
-    auto cellInfo = parseCellsInfo(data, JK_BMS_STRUCTURE_CELLS_COUNT);
+    CellInfoResponse cellInfoResponse;
+    parseCellsInfo(data, JK_BMS_STRUCTURE_CELLS_COUNT, &cellInfoResponse);
     
     if (pendingCellInfoRequest) {
-        pendingCellInfoRequest->set_value(cellInfo);
+        pendingCellInfoRequest->set_value(cellInfoResponse);
         pendingCellInfoRequest.reset();
     }
 
 #ifdef JKBMSCPP_USE_STATEFLOW
-    if (cellInfo.has_value()) {
-        cellInfoStateFlow->emit(CellInfo(cellInfo.value()));
+    if (cellInfoResponse.error == CONTROLLER_ERROR_SUCCESS) {
+        cellInfoStateFlow->emit(CellInfo(cellInfoResponse));
     }
 #endif
 }

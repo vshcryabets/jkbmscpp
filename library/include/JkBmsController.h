@@ -28,14 +28,14 @@
 #endif
 
 namespace JkBmsCpp {
-    constexpr static uint8_t DEVICE_INFO_REGISTER = 0x97;
-    constexpr static uint8_t CELLS_INFO_REGISTER = 0x96;
+    constexpr static uint8_t DEVICE_INFO_REGISTER = ::DEVICE_INFO_REGISTER;
+    constexpr static uint8_t CELLS_INFO_REGISTER = ::CELLS_INFO_REGISTER;
 
     typedef std::future<Expected<DeviceInfoResponse, ControllerError>> DeviceInfoFuture;
     typedef std::promise<Expected<DeviceInfoResponse, ControllerError>> DeviceInfoPromise;
 
-    typedef std::future<Expected<CellInfoResponse, ControllerError>> CellInfoFuture;
-    typedef std::promise<Expected<CellInfoResponse, ControllerError>> CellInfoPromise;
+    typedef std::future<CellInfoResponse> CellInfoFuture;
+    typedef std::promise<CellInfoResponse> CellInfoPromise;
 
     class CellInfoStateListener {
     public:

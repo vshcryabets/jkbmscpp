@@ -28,6 +28,9 @@ extern "C" {
 
 typedef char UuidStr[37];
 
+const static uint8_t DEVICE_INFO_REGISTER = 0x97;
+const static uint8_t CELLS_INFO_REGISTER = 0x96;
+
 typedef struct {
     uint8_t* ptr;
     uint16_t len;
@@ -52,6 +55,7 @@ typedef enum {
 } SourceError;
 
 typedef struct {
+    ControllerError error;
     uint16_t cellVoltages_mV[JK_BMS_STRUCTURE_CELLS_COUNT];
     uint32_t enabledCellMask;
     uint16_t averageCellVoltage_mV;
@@ -205,6 +209,10 @@ ControllerError prepareCommandBuffer(uint8_t reg,
     uint32_t value,
     uint8_t length,
     const JkBmsDataBuffer outBuffer);
+ControllerError parseCellsInfo(
+    const JkBmsDataBuffer buffer,
+    uint8_t cellCount,
+    CellInfoResponse* out);
 
 #ifdef __cplusplus
 }

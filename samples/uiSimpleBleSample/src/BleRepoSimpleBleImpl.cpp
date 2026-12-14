@@ -383,8 +383,8 @@ void BleRepoSimpleBleImpl::connectionWorker() {
                     auto status = cellsFuture.wait_for(std::chrono::milliseconds(5000));
                     if (status == std::future_status::ready) {
                         auto result = cellsFuture.get();
-                        if (result.has_value()) {
-                            const auto& cells = result.value();
+                        if (result.error == CONTROLLER_ERROR_SUCCESS) {
+                            const auto& cells = result;
                             JkbmsState state = flowIt->second->state();
                             state.chargePercentage = cells.batteryPercentage;
                             state.remainingCapacity_mAh = cells.remainingCapacity_mAh;
@@ -395,7 +395,7 @@ void BleRepoSimpleBleImpl::connectionWorker() {
                             flowIt->second->emit(state);
                         } else {
                             spdlog::error("Failed to read cells info: error code {}", 
-                                        static_cast<int>(result.error()));
+                                        static_cast<int>(result.error));
                         }
                     } else {
                         spdlog::warn("Cells info request timed out for adapter={}, peripheral={}", 

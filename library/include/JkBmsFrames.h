@@ -51,6 +51,7 @@ namespace JkBmsCpp {
 
         /// @brief Default constructor
         CellInfo() { 
+            data.error = ControllerError::CONTROLLER_ERROR_SUCCESS;
             data.enabledCellMask = 0;
             data.averageCellVoltage_mV = 0; 
             data.deltaCellVoltage_mV = 0;            
@@ -94,7 +95,8 @@ namespace JkBmsCpp {
 
         /// @brief Equality operator
         bool operator==(const CellInfo& other) const {
-            return std::equal(std::begin(data.cellVoltages_mV), std::end(data.cellVoltages_mV),
+            return data.error == other.data.error &&
+                   std::equal(std::begin(data.cellVoltages_mV), std::end(data.cellVoltages_mV),
                             std::begin(other.data.cellVoltages_mV)) &&
                    data.enabledCellMask == other.data.enabledCellMask &&
                    data.averageCellVoltage_mV == other.data.averageCellVoltage_mV &&
@@ -136,11 +138,6 @@ namespace JkBmsCpp {
     );
     Expected<DeviceInfoResponse, ControllerError> parseDeviceInfo(
         const JkBmsDataBuffer buffer
-    );
-    Expected<CellInfoResponse, ControllerError> 
-    parseCellsInfo(
-        const JkBmsDataBuffer buffer,
-        uint8_t cellCount
     );
 
 };

@@ -128,29 +128,33 @@ int main() {
                     // Result is ready, safe to call get()
                     auto cellsInfo = fut.get();
 
-                    std::cout << "Cells Info:" << std::endl;
-                    for (size_t cell = 0; cell < JK_BMS_STRUCTURE_CELLS_COUNT; cell++) {
-                        if (cellsInfo.value().cellVoltages_mV[cell] == 0) {
-                            break;
+                    if (cellsInfo.error != CONTROLLER_ERROR_SUCCESS) {
+                        std::cout << "Error reading cell info: " << (int)cellsInfo.error << std::endl;
+                    } else {
+                        std::cout << "Cells Info:" << std::endl;
+                        for (size_t cell = 0; cell < JK_BMS_STRUCTURE_CELLS_COUNT; cell++) {
+                            if (cellsInfo.cellVoltages_mV[cell] == 0) {
+                                break;
+                            }
+                            std::cout << "  Cell " << (cell + 1) << ": " 
+                                << cellsInfo.cellVoltages_mV[cell] << " mV" << std::endl;
                         }
-                        std::cout << "  Cell " << (cell + 1) << ": " 
-                            << cellsInfo.value().cellVoltages_mV[cell] << " mV" << std::endl;
+                        std::cout << "  Battery Voltage: " 
+                            << cellsInfo.batteryVoltage_mV << " mV" << std::endl;
+                        std::cout << "  Battery Power: " 
+                            << cellsInfo.batteryPower_mW << " mW" << std::endl;
+                        std::cout << "  Charge Current: " 
+                            << cellsInfo.chargeCurrent_mA << " mA" << std::endl;
+                        std::cout << "  Temperature Sensor 1: " 
+                            << cellsInfo.temperatureSensor1/10.0f << " °C" << std::endl;
+                        std::cout << "  Temperature Sensor 2: " 
+                            << cellsInfo.temperatureSensor2/10.0f << " °C" << std::endl;
+                        std::cout << "  Balance Current: " 
+                            << cellsInfo.balanceCurrent_mA << " mA action = " 
+                            << (int)cellsInfo.balanceAction << std::endl;
+                        std::cout << "  State of Charge: " 
+                            << (int)cellsInfo.batteryPercentage << " %" << std::endl;
                     }
-                    std::cout << "  Battery Voltage: " 
-                        << cellsInfo.value().batteryVoltage_mV << " mV" << std::endl;
-                    std::cout << "  Battery Power: " 
-                        << cellsInfo.value().batteryPower_mW << " mW" << std::endl;
-                    std::cout << "  Charge Current: " 
-                        << cellsInfo.value().chargeCurrent_mA << " mA" << std::endl;
-                    std::cout << "  Temperature Sensor 1: " 
-                        << cellsInfo.value().temperatureSensor1/10.0f << " °C" << std::endl;
-                    std::cout << "  Temperature Sensor 2: " 
-                        << cellsInfo.value().temperatureSensor2/10.0f << " °C" << std::endl;
-                    std::cout << "  Balance Current: " 
-                        << cellsInfo.value().balanceCurrent_mA << " mA action = " 
-                        << (int)cellsInfo.value().balanceAction << std::endl;
-                    std::cout << "  State of Charge: " 
-                        << (int)cellsInfo.value().batteryPercentage << " %" << std::endl;
                     break;
                 } else if (status == std::future_status::timeout) {
                     std::cout << "Timeout occurred! The task is still running.\n";

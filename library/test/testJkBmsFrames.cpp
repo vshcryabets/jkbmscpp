@@ -168,49 +168,50 @@ TEST_CASE("parseDeviceInfo", "[JkBmsFrames]") {
 TEST_CASE("parseCellsInfo", "[JkBmsFrames]") {
     ::JkBmsDataBuffer buffer = {(uint8_t*)SAMPLE_CELL_INFO_FRAME, 
         sizeof(SAMPLE_CELL_INFO_FRAME)};
-    auto cellsInfo = JkBmsCpp::parseCellsInfo(buffer, JK_BMS_STRUCTURE_CELLS_COUNT);
-    REQUIRE(cellsInfo.has_value() == true);
-    auto& info = cellsInfo.value();
-    REQUIRE(info.cellVoltages_mV[0] == 3327);
-    REQUIRE(info.cellVoltages_mV[1] == 3327);
-    REQUIRE(info.cellVoltages_mV[2] == 3327);
-    REQUIRE(info.cellVoltages_mV[3] == 3326);
-    REQUIRE(info.cellVoltages_mV[4] == 3327);
-    REQUIRE(info.cellVoltages_mV[5] == 3326);
-    REQUIRE(info.cellVoltages_mV[6] == 3326);
-    REQUIRE(info.cellVoltages_mV[7] == 3326);
-    REQUIRE(info.cellVoltages_mV[8] == 0x00);
+    CellInfoResponse cellsInfo;
+    ControllerError error = ::parseCellsInfo(buffer, JK_BMS_STRUCTURE_CELLS_COUNT, &cellsInfo);
+    REQUIRE(error == CONTROLLER_ERROR_SUCCESS);
+    REQUIRE(cellsInfo.error == CONTROLLER_ERROR_SUCCESS);
+    REQUIRE(cellsInfo.cellVoltages_mV[0] == 3327);
+    REQUIRE(cellsInfo.cellVoltages_mV[1] == 3327);
+    REQUIRE(cellsInfo.cellVoltages_mV[2] == 3327);
+    REQUIRE(cellsInfo.cellVoltages_mV[3] == 3326);
+    REQUIRE(cellsInfo.cellVoltages_mV[4] == 3327);
+    REQUIRE(cellsInfo.cellVoltages_mV[5] == 3326);
+    REQUIRE(cellsInfo.cellVoltages_mV[6] == 3326);
+    REQUIRE(cellsInfo.cellVoltages_mV[7] == 3326);
+    REQUIRE(cellsInfo.cellVoltages_mV[8] == 0x00);
 
-    REQUIRE(info.enabledCellMask == 0xFF);
-    REQUIRE(info.averageCellVoltage_mV== 3326);
-    REQUIRE(info.deltaCellVoltage_mV== 0x0003);
-    REQUIRE(info.maxVoltageCellIndex== 0x00);
-    REQUIRE(info.minVoltageCellIndex== 0x01);
+    REQUIRE(cellsInfo.enabledCellMask == 0xFF);
+    REQUIRE(cellsInfo.averageCellVoltage_mV== 3326);
+    REQUIRE(cellsInfo.deltaCellVoltage_mV== 0x0003);
+    REQUIRE(cellsInfo.maxVoltageCellIndex== 0x00);
+    REQUIRE(cellsInfo.minVoltageCellIndex== 0x01);
 
-    REQUIRE(info.cellResistances_mOhm[0] == 152);
-    REQUIRE(info.cellResistances_mOhm[1] == 155);
-    REQUIRE(info.cellResistances_mOhm[2] == 158);
-    REQUIRE(info.cellResistances_mOhm[3] == 159);
-    REQUIRE(info.cellResistances_mOhm[4] == 156);
-    REQUIRE(info.cellResistances_mOhm[5] == 149);
-    REQUIRE(info.cellResistances_mOhm[6] == 147);
-    REQUIRE(info.cellResistances_mOhm[7] == 148);
-    REQUIRE(info.cellResistances_mOhm[8] == 0x00);
+    REQUIRE(cellsInfo.cellResistances_mOhm[0] == 152);
+    REQUIRE(cellsInfo.cellResistances_mOhm[1] == 155);
+    REQUIRE(cellsInfo.cellResistances_mOhm[2] == 158);
+    REQUIRE(cellsInfo.cellResistances_mOhm[3] == 159);
+    REQUIRE(cellsInfo.cellResistances_mOhm[4] == 156);
+    REQUIRE(cellsInfo.cellResistances_mOhm[5] == 149);
+    REQUIRE(cellsInfo.cellResistances_mOhm[6] == 147);
+    REQUIRE(cellsInfo.cellResistances_mOhm[7] == 148);
+    REQUIRE(cellsInfo.cellResistances_mOhm[8] == 0x00);
 
-    REQUIRE(info.powerTubeTemperature == 227);
-    REQUIRE(info.batteryVoltage_mV == 26608);
-    REQUIRE(info.chargeCurrent_mA == -186);
-    REQUIRE(info.temperatureSensor1 == 221);
-    REQUIRE(info.temperatureSensor2 == 230);
-    REQUIRE(info.errorsMask == 0);
-    REQUIRE(info.balanceCurrent_mA == 0);
-    REQUIRE(info.balanceAction == 0);
+    REQUIRE(cellsInfo.powerTubeTemperature == 227);
+    REQUIRE(cellsInfo.batteryVoltage_mV == 26608);
+    REQUIRE(cellsInfo.chargeCurrent_mA == -186);
+    REQUIRE(cellsInfo.temperatureSensor1 == 221);
+    REQUIRE(cellsInfo.temperatureSensor2 == 230);
+    REQUIRE(cellsInfo.errorsMask == 0);
+    REQUIRE(cellsInfo.balanceCurrent_mA == 0);
+    REQUIRE(cellsInfo.balanceAction == 0);
 
-    REQUIRE(info.batteryPower_mW == 4940);
+    REQUIRE(cellsInfo.batteryPower_mW == 4940);
 
-    REQUIRE(info.batteryPercentage == 99);
-    REQUIRE(info.remainingCapacity_mAh == 74108);
-    REQUIRE(info.fullCapacity_mAh == 74489);
+    REQUIRE(cellsInfo.batteryPercentage == 99);
+    REQUIRE(cellsInfo.remainingCapacity_mAh == 74108);
+    REQUIRE(cellsInfo.fullCapacity_mAh == 74489);
 }
 
 TEST_CASE("calculateCRC", "[JkBmsFrames]") {
