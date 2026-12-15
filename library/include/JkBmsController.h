@@ -72,6 +72,22 @@ namespace JkBmsCpp {
         virtual size_t getMtu() = 0;
     };
 
+#ifdef JKBMSCPP_USE_STATEFLOW
+    class Controller;
+
+    class CellInfoSubscribeListener: public flow::SubscribeListener<CellInfo> {
+        private:
+            Controller &controller;
+        public:
+            CellInfoSubscribeListener(Controller &ctrl) : controller(ctrl) {}
+            virtual ~CellInfoSubscribeListener() = default;
+            void onSubscribe(flow::StateListener<CellInfo> *listener) override;
+            void onUnsubscribe(flow::StateListener<CellInfo> *listener) override;
+            void onFirstSubscribe() override;
+            void onLastUnsubscribe() override;
+    };
+#endif
+
     class Controller
     {
     public:
@@ -88,6 +104,7 @@ namespace JkBmsCpp {
         std::unique_ptr<CellInfoPromise> pendingCellInfoRequest;
         std::atomic<bool> cellInfoUpdatesRequested;
 #ifdef JKBMSCPP_USE_STATEFLOW
+        CellInfoSubscribeListener cellInfoSubscribeListener;
         std::shared_ptr<flow::StateFlowImpl<CellInfo>> cellInfoStateFlow;
 #endif        
 
@@ -95,8 +112,6 @@ namespace JkBmsCpp {
             void* ctx,
            const JkBmsDataBuffer data);
         void handleResponse(const JkBmsDataBuffer data) noexcept;
-        // Ask BMS to start cell info periodic updates
-        ControllerError requestCellInfoPeriodicUpdates() noexcept;
         void handleDeviceInfoResponse(const JkBmsDataBuffer data) noexcept;
         void handleCellInfoResponse(const JkBmsDataBuffer data) noexcept;
     public:
@@ -106,6 +121,11 @@ namespace JkBmsCpp {
         ~Controller();
         virtual DeviceInfoFuture readDeviceState();
         virtual CellInfoFuture readCellsState();
+
+        // Ask BMS to start cell info periodic updates
+        ControllerError startCellInfoPeriodicUpdates() noexcept;
+        ControllerError stopCellInfoPeriodicUpdates() noexcept;
+
 #ifdef JKBMSCPP_USE_STATEFLOW
         virtual std::shared_ptr<flow::StateFlow<CellInfo>> observeCellInfoState();
 #endif

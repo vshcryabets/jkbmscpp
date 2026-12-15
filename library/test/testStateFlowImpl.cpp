@@ -81,13 +81,25 @@ public:
     }
 };
 
-// Test unsubscribe listener implementation
+// Test subscribe listener implementation
 template <typename T>
-class TestUnsubscribeListener : public UnsubscribeListener<T> {
+class TestSubscribeListener : public SubscribeListener<T> {
 public:
+    int subscribe_count = 0;
+    int first_subscribe_count = 0;
     int unsubscribe_count = 0;
     int last_unsubscribe_count = 0;
+    StateListener<T>* last_subscribed_listener = nullptr;
     StateListener<T>* last_unsubscribed_listener = nullptr;
+
+    void onSubscribe(StateListener<T>* listener) override {
+        subscribe_count++;
+        last_subscribed_listener = listener;
+    }
+
+    void onFirstSubscribe() override {
+        first_subscribe_count++;
+    }
 
     void onUnsubscribe(StateListener<T>* listener) override {
         unsubscribe_count++;
@@ -98,6 +110,10 @@ public:
         last_unsubscribe_count++;
     }
 };
+
+// Deprecated alias for backward compatibility
+template <typename T>
+using TestUnsubscribeListener = TestSubscribeListener<T>;
 
 TEST_CASE("StateFlowImpl basic construction", "[StateFlowImpl]") {
     SECTION("construct with initial state") {
@@ -472,19 +488,35 @@ TEST_CASE("StateFlowImpl update", "[StateFlowImpl]") {
 
 TEST_CASE("StateFlowImpl UnsubscribeListener", "[StateFlowImpl]") {
     StateFlowImpl<SimpleState> flow({0});
-    TestUnsubscribeListener<SimpleState> unsub_listener;
-    StateFlowImpl<SimpleState> flow_with_listener({0}, &unsub_listener);
+    TestSubscribeListener<SimpleState> subscribe_listener;
+    StateFlowImpl<SimpleState> flow_with_listener({0}, &subscribe_listener);
     TestListener<SimpleState> listener1, listener2;
+
+    SECTION("onSubscribe is called when listener subscribes") {
+        REQUIRE(flow_with_listener.subscribe(&listener1));
+        
+        REQUIRE(subscribe_listener.subscribe_count == 1);
+        REQUIRE(subscribe_listener.last_subscribed_listener == &listener1);
+    }
+
+    SECTION("onFirstSubscribe is called when first listener subscribes") {
+        REQUIRE(subscribe_listener.first_subscribe_count == 0);
+        REQUIRE(flow_with_listener.subscribe(&listener1));
+        REQUIRE(subscribe_listener.first_subscribe_count == 1);
+        
+        // Second listener should not trigger onFirstSubscribe
+        REQUIRE(flow_with_listener.subscribe(&listener2));
+        REQUIRE(subscribe_listener.first_subscribe_count == 1);
+    }
 
     SECTION("onUnsubscribe is called when listener unsubscribes") {
         REQUIRE(flow_with_listener.subscribe(&listener1));
-        
-        REQUIRE(unsub_listener.unsubscribe_count == 0);
+        REQUIRE(subscribe_listener.unsubscribe_count == 0);
 
         flow_with_listener.unsubscribe(&listener1);
 
-        REQUIRE(unsub_listener.unsubscribe_count == 1);
-        REQUIRE(unsub_listener.last_unsubscribed_listener == &listener1);
+        REQUIRE(subscribe_listener.unsubscribe_count == 1);
+        REQUIRE(subscribe_listener.last_unsubscribed_listener == &listener1);
     }
 
     SECTION("onLastUnsubscribe is called when last listener unsubscribes") {
@@ -492,10 +524,10 @@ TEST_CASE("StateFlowImpl UnsubscribeListener", "[StateFlowImpl]") {
         REQUIRE(flow_with_listener.subscribe(&listener2));
 
         flow_with_listener.unsubscribe(&listener1);
-        REQUIRE(unsub_listener.last_unsubscribe_count == 0);
+        REQUIRE(subscribe_listener.last_unsubscribe_count == 0);
 
         flow_with_listener.unsubscribe(&listener2);
-        REQUIRE(unsub_listener.last_unsubscribe_count == 1);
+        REQUIRE(subscribe_listener.last_unsubscribe_count == 1);
     }
 
     SECTION("onLastUnsubscribe not called if other listeners remain") {
@@ -503,10 +535,10 @@ TEST_CASE("StateFlowImpl UnsubscribeListener", "[StateFlowImpl]") {
         REQUIRE(flow_with_listener.subscribe(&listener2));
 
         flow_with_listener.unsubscribe(&listener1);
-        REQUIRE(unsub_listener.last_unsubscribe_count == 0);
+        REQUIRE(subscribe_listener.last_unsubscribe_count == 0);
     }
 
-    SECTION("unsubscribe listener with null does nothing") {
+    SECTION("subscribe listener with null does nothing") {
         StateFlowImpl<SimpleState> flow_null({0}, nullptr);
         TestListener<SimpleState> listener;
         

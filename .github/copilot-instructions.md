@@ -40,6 +40,13 @@ python3 workflow_build.py --build    # Build the project
 python3 workflow_build.py --test     # Run tests
 ```
 
+### Build Efficiency
+Full project rebuilds can take significant time (~20 minutes on slower systems). When incremental building, use parallel compilation:
+```bash
+make -j4  # Use 4 cores for parallel building
+```
+Avoid full rebuild triggers (clean & reconfigure) unless absolutely necessary.
+
 ## Architecture & Core Concepts
 
 ### Dependency Abstraction Pattern
@@ -69,6 +76,17 @@ The core design revolves around **Source interface abstraction**:
 - Response type (1 byte): SETTINGS (0x01), CELL_INFO (0x02), DEVICE_INFO (0x03)
 - Data payload (CRC validated)
 - CRC16 checksum at end
+
+## C ABI Interface
+
+The library exposes a **C API** in `CFunctions.h` for C interoperability:
+- **`JkBmsDataBuffer_C`** - Opaque data buffer: `{uint8_t* ptr, uint16_t len}`
+- **`UuidStr`** - Alias for `char[37]` (UUID string representation)
+- **Error enums**: `ControllerError` and `SourceError` defined in C-compatible form
+- **Parse/frame functions** - Accept `JkBmsDataBuffer_C` by value for frame parsing and validation
+- Call signatures use `extern "C"` block for C++ compatibility
+
+This allows the core parsing and frame validation logic to be called from C, Rust FFI, or other languages.
 
 ## Key Conventions & Patterns
 
@@ -107,6 +125,42 @@ Data structures in `JkBmsFrames.h` directly mirror protocol bytes:
 - Query methods return futures (e.g., `DeviceInfoFuture`)
 - Call `.get()` on the future to wait for response
 - Futures are fulfilled by controller's notification callback when device responds
+
+### Logging Pattern
+The core library uses a **pluggable Log interface**:
+- `Log` is an abstract interface in `CppWrappers.h` with `info()` and `error()` methods
+- `Controller` and frame utilities accept a `Log&` parameter for logging
+- `DumpLog` is a no-op implementation for silent operation
+- Samples implement custom loggers (e.g., `ConsoleLog` in `simpleBleSample`, spdlog-based logging in UI sample)
+- Always inject a logger into `Controller` to enable diagnostic output
+
+## UI Sample Architecture (uiSimpleBleSample)
+
+The UI sample demonstrates a **clean architecture** using MVVM and use case patterns:
+
+### Key Components
+- **IoExecutor** - Thread pool for non-blocking I/O operations; initialized with configurable thread count (default: 2)
+  - Thread-safe task queue with graceful shutdown
+  - Exception handling and logging via spdlog
+  - Used by ViewModel to offload BLE operations off the main thread
+
+- **ViewModel** - State management and business logic
+  - Manages `BmsInfo` state with `BmsInfoState` enum: `None`, `Connecting`, `Loading`, `Error`, `Ready`
+  - Persistent `bmsInfo_storage_` member only updated when fresh data available
+  - Coordinates use cases (GetAdapters, StartScan, StartConnection, ObserveJkbmsState, etc.)
+
+- **BleRepo** - BLE abstraction layer
+  - Wraps SimpleBLE adapter and peripherals
+  - Decouples UI from specific BLE implementation
+
+- **Use Cases** - Encapsulated business logic
+  - Each use case represents a single operation (scan, connect, observe state)
+  - Injected into ViewModel and executed via IoExecutor
+  - Return observables/callbacks for UI updates
+
+- **ViewState** - Immutable UI state container
+  - Holds optional fields for screen, devices, connection status, BMS info
+  - Equality operators for change detection
 
 ## Testing Strategy
 - Tests in `library/test/testJkBmsFrames.cpp` use **Catch2** framework

@@ -15,7 +15,13 @@ DumpLog Controller::dumpLogInstance;
 Controller::Controller(Log& logger) : 
     source(nullptr),
 #ifdef JKBMSCPP_USE_STATEFLOW
-    cellInfoStateFlow(std::make_shared<flow::StateFlowImpl<CellInfo>>(CellInfo{})),
+    cellInfoSubscribeListener(*this),
+    cellInfoStateFlow(
+        std::make_shared<flow::StateFlowImpl<CellInfo>>(
+            CellInfo{}, 
+            &this->cellInfoSubscribeListener
+        )
+    ),
 #endif    
     log(logger)
 {
@@ -49,7 +55,7 @@ void Controller::end()
     }
 }
 
-ControllerError Controller::requestCellInfoPeriodicUpdates() noexcept {
+ControllerError Controller::startCellInfoPeriodicUpdates() noexcept {
     if (cellInfoUpdatesRequested) {
         log.info("Cell info updates already requested");
         return CONTROLLER_ERROR_SUCCESS;
@@ -70,9 +76,14 @@ ControllerError Controller::requestCellInfoPeriodicUpdates() noexcept {
     return CONTROLLER_ERROR_SUCCESS;
 }
 
+ControllerError Controller::stopCellInfoPeriodicUpdates() noexcept {
+    // we don't know how to stop it on the BMS side, so we just mark it as not requested
+    return CONTROLLER_ERROR_SUCCESS;
+}
+
 CellInfoFuture Controller::readCellsState() {
     pendingCellInfoRequest = std::make_unique<CellInfoPromise>();
-    auto result = requestCellInfoPeriodicUpdates();
+    auto result = startCellInfoPeriodicUpdates();
     if (result != CONTROLLER_ERROR_SUCCESS) {
         CellInfoResponse errorResponse;
         errorResponse.error = result;
@@ -188,6 +199,28 @@ void Controller::handleCellInfoResponse(const JkBmsDataBuffer data) noexcept
 #ifdef JKBMSCPP_USE_STATEFLOW
 std::shared_ptr<flow::StateFlow<CellInfo>> Controller::observeCellInfoState() {
     return cellInfoStateFlow;
+}
+
+void CellInfoSubscribeListener::onSubscribe(flow::StateListener<CellInfo> *listener) 
+{
+
+}
+
+void CellInfoSubscribeListener::onUnsubscribe(flow::StateListener<CellInfo> *listener) 
+{
+
+}
+
+void CellInfoSubscribeListener::onFirstSubscribe() 
+{
+    // start cell status observing
+    controller.startCellInfoPeriodicUpdates();
+}
+
+void CellInfoSubscribeListener::onLastUnsubscribe() 
+{
+    // stop cell status observing
+    controller.stopCellInfoPeriodicUpdates();
 }
 #endif
 

@@ -69,16 +69,29 @@ namespace flow {
 
     /// @brief Observer interface for subscription lifecycle events
     /// 
-    /// UnsubscribeListener provides callbacks for tracking when listeners
-    /// unsubscribe from a StateFlow. Useful for resource cleanup and
+    /// SubscribeListener provides callbacks for tracking when listeners
+    /// subscribe and unsubscribe from a StateFlow. Useful for resource cleanup and
     /// tracking subscription state.
     /// 
     /// @tparam T The state type (not used in callbacks, required for template consistency)
     template <typename T>
-    class UnsubscribeListener {
+    class SubscribeListener {
     public:
         /// @brief Virtual destructor for proper cleanup
-        virtual ~UnsubscribeListener() = default;
+        virtual ~SubscribeListener() = default;
+
+        /// @brief Called when a listener subscribes
+        /// 
+        /// This method is invoked when a StateListener subscribes to the StateFlow.
+        /// 
+        /// @param listener Pointer to the listener that subscribed
+        virtual void onSubscribe(StateListener<T>* listener) = 0;
+
+        /// @brief Called when the first listener subscribes
+        /// 
+        /// This method is invoked when the first StateListener is added to the StateFlow,
+        /// meaning there were no StateListener subscribers before.
+        virtual void onFirstSubscribe() = 0;
 
         /// @brief Called when a listener unsubscribes
         /// 
@@ -94,6 +107,10 @@ namespace flow {
         /// lambda-based subscribers).
         virtual void onLastUnsubscribe() = 0;
     };
+
+    /// @deprecated Use SubscribeListener instead
+    template <typename T>
+    using UnsubscribeListener = SubscribeListener<T>;
 
     /// @brief Thread-safe reactive state container with observer pattern
     /// 
@@ -213,8 +230,8 @@ namespace flow {
             /// @brief List of registered state listeners
             std::vector<StateListener<StateType>*> listeners;
             
-            /// @brief Unsubscribe listener for lifecycle events
-            UnsubscribeListener<StateType>* unsubscribe_listener = nullptr;
+            /// @brief Subscribe listener for lifecycle events
+            SubscribeListener<StateType>* subscribe_listener = nullptr;
 
             /// @brief Mutex protecting listener list modifications
             mutable std::mutex listeners_mutex;
@@ -229,17 +246,17 @@ namespace flow {
             storage_->state = initial_state;
         }
 
-        /// @brief Constructs a StateFlow with an initial state and unsubscribe listener
+        /// @brief Constructs a StateFlow with an initial state and subscribe listener
         /// 
         /// @param initial_state The initial state value
-        /// @param unsubscribe_listener Listener for subscription lifecycle events (can be nullptr)
+        /// @param subscribe_listener Listener for subscription lifecycle events (can be nullptr)
         StateFlowImpl(
             const StateType& initial_state, 
-            UnsubscribeListener<StateType>* unsubscribe_listener)
+            SubscribeListener<StateType>* subscribe_listener)
             : StateFlow<T>(), storage_(std::make_shared<Storage>())
         {
             storage_->state = initial_state;
-            storage_->unsubscribe_listener = unsubscribe_listener;
+            storage_->subscribe_listener = subscribe_listener;
         }
 
         StateType state() const noexcept override
@@ -252,14 +269,25 @@ namespace flow {
         {
             if (!listener) return false;
             StateType current_state;
+            bool is_first_subscriber = false;
             {
                 std::lock_guard<std::mutex> lock(storage_->listeners_mutex);
+                is_first_subscriber = storage_->listeners.empty();
                 storage_->listeners.push_back(listener);
             }
             {
                 std::lock_guard<std::mutex> lock(storage_->state_mutex);
                 current_state = storage_->state;
             }
+            
+            // Notify subscribe listener (outside the lock to avoid deadlocks)
+            if (storage_->subscribe_listener) {
+                storage_->subscribe_listener->onSubscribe(listener);
+                if (is_first_subscriber) {
+                    storage_->subscribe_listener->onFirstSubscribe();
+                }
+            }
+            
             listener->on_state_changed(current_state);
             return true;
         }
@@ -286,11 +314,11 @@ namespace flow {
                 was_last_listener = storage_->listeners.empty();
             }
             
-            // Notify unsubscribe listener (outside the lock to avoid deadlocks)
-            if (storage_->unsubscribe_listener && was_found_in_subscribers) {
-                storage_->unsubscribe_listener->onUnsubscribe(listener);
+            // Notify subscribe listener (outside the lock to avoid deadlocks)
+            if (storage_->subscribe_listener && was_found_in_subscribers) {
+                storage_->subscribe_listener->onUnsubscribe(listener);
                 if (was_last_listener) {
-                    storage_->unsubscribe_listener->onLastUnsubscribe();
+                    storage_->subscribe_listener->onLastUnsubscribe();
                 }
             }
         }
