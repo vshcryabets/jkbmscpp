@@ -14,6 +14,7 @@ DumpLog Controller::dumpLogInstance;
 
 Controller::Controller(Log& logger) : 
     source(nullptr),
+    cellInfoUpdatesRequested(false),
 #ifdef JKBMSCPP_USE_STATEFLOW
     cellInfoSubscribeListener(*this),
     cellInfoStateFlow(
@@ -56,8 +57,8 @@ void Controller::end()
 }
 
 ControllerError Controller::startCellInfoPeriodicUpdates() noexcept {
-    if (cellInfoUpdatesRequested) {
-        log.info("Cell info updates already requested");
+    if (cellInfoUpdatesRequested.load()) {
+        log.info("Cells info updates already requested");
         return CONTROLLER_ERROR_SUCCESS;
     }
     if (source == nullptr) {
@@ -71,7 +72,6 @@ ControllerError Controller::startCellInfoPeriodicUpdates() noexcept {
         return result;
     }
     source->sendCommand(command, SERVICE_UUID, CHARACTERISTIC_UUID);
-    cellInfoUpdatesRequested = true;
     log.info("Requested periodic cell info updates");
     return CONTROLLER_ERROR_SUCCESS;
 }
@@ -181,6 +181,7 @@ void Controller::handleDeviceInfoResponse(const ::JkBmsDataBuffer data) noexcept
 
 void Controller::handleCellInfoResponse(const JkBmsDataBuffer data) noexcept
 {
+    cellInfoUpdatesRequested = true;
     CellInfoResponse cellInfoResponse;
     parseCellsInfo(data, JK_BMS_STRUCTURE_CELLS_COUNT, &cellInfoResponse);
     
