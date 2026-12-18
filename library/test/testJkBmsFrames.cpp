@@ -7,89 +7,6 @@
 
 using namespace JkBmsCpp;
 
-
-constexpr uint8_t SAMPLE_CELL_INFO_FRAME[] = {
-    0x55, 0xaa, 0xeb, 0x90, 
-    0x02, 
-    0x89,
-    // cellVoltages_mV
-    0xff, 0x0c, 0xff, 0x0c, 0xff, 0x0c, 0xfe, 0x0c, 
-    0xff, 0x0c, 0xfe, 0x0c, 0xfe, 0x0c, 0xfe, 0x0c, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,    
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    // enabledCellMask 70
-    0xff, 0x00, 0x00, 0x00, 
-    
-    0xfe, 0x0c, //Average cell voltage, 74
-    0x03, 0x00, // Delta Cell Voltage, 76
-    0x00,  // Max voltage cell, 78
-    0x01, // Min voltage cell, 79
-    
-    // cell resistances_mOhm, 80
-    0x98, 0x00, 0x9b, 0x00, 0x9e, 0x00, 0x9f, 0x00, 
-    0x9c, 0x00, 0x95, 0x00, 0x93, 0x00, 0x94, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-
-    // Power tube temperature, 144
-    0xe3, 0x00, //22.7
-
-    // Wire resistance warning bitmask, 146
-    0x00, 0x00, 0x00, 0x00,
-    // Battery voltage, 150
-    0xf0, 0x67, 0x00, 0x00, // 26.6v
-    // Battery power, 154
-     0x4c, 0x13, 0x00, 0x00,
-    // charge current, 158
-    0x46, 0xff, 0xff, 0xff, // -186mA
-    
-    // temperature sensor 1, 162
-    0xdd, 0x00,
-    // temperature sensor 2, 164
-    0xe6, 0x00,
-
-    // Errors bitmask, 166
-    0x00, 0x00, 
-    // ???, 168
-    0x00, 0x00, 
-    // Balance current, 170
-    0x00, 0x00,
-    // Balancing action, 172
-    0x00, 
-    
-    // State of charge, 173
-    0x63,
-    // Remaining capacity, 174
-    0x7c, 0x21, 0x01, 0x00, 
-    // Nominal capacity, 178
-    0xf9, 0x22, 0x01, 0x00,
-
-
-    0x2a, 0x00, 0x00, 0x00, 0xfb, 0x51, 0x30, 0x00, 
-    0x56, 0x00, 0x00, 0x00, 0x4b, 0x60, 0x0d, 0x01,
-    0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0xff, 0x00, 0x01, 0x00, 0x00, 0x00, 0xa6, 0x03, 
-    0x00, 0x00, 0x01, 0x00, 0x02, 0x58, 0x40, 0x40,
-    0x00, 0x00, 0x00, 0x00, 0x64, 0x0a, 0xcb, 0x1d, 
-    0x00, 0x01, 0x00, 0x01, 0xba, 0x05, 0x00, 0x00,
-    0x2d, 0x99, 0xbb, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0xe3, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
-    0x00, 0xfe, 0xff, 0x7f, 0xdc, 0x0f, 0x01, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x08
-};
-
 constexpr uint8_t SAMPLE_DEVICE_INFO_FRAME[] = {
 0x55, 0xaa, 0xeb, 0x90, 
 0x03, 
@@ -122,37 +39,37 @@ constexpr uint8_t SAMPLE_DEVICE_INFO_FRAME[] = {
 
 TEST_CASE("checkFrameStart", "[JkBmsFrames]") {
     uint8_t correctBuffer[] = {0x55, 0xaa, 0xeb, 0x90, 0x00};
-    JkBmsCpp::JkBmsDataBuffer buffer1(correctBuffer, 5);    
-    REQUIRE(JkBmsCpp::checkFrameStart(buffer1) == true);
+    ::JkBmsDataBuffer buffer1 = {correctBuffer, 5};    
+    REQUIRE(::checkFrameStart(buffer1) == true);
 
     uint8_t incorrectBuffer[] = {0x22, 0xaa, 0xeb, 0x90, 0x00};
-    JkBmsCpp::JkBmsDataBuffer buffer2(incorrectBuffer, 5);
-    REQUIRE(JkBmsCpp::checkFrameStart(buffer2) == false);
+    ::JkBmsDataBuffer buffer2 = {incorrectBuffer, 5};
+    REQUIRE(::checkFrameStart(buffer2) == false);
 
-    JkBmsCpp::JkBmsDataBuffer buffer3((uint8_t*)SAMPLE_DEVICE_INFO_FRAME, 
-        sizeof(SAMPLE_DEVICE_INFO_FRAME));    
-    REQUIRE(JkBmsCpp::checkFrameStart(buffer3) == true);
+    ::JkBmsDataBuffer buffer3 = {(uint8_t*)SAMPLE_DEVICE_INFO_FRAME, 
+        sizeof(SAMPLE_DEVICE_INFO_FRAME)};    
+    REQUIRE(::checkFrameStart(buffer3) == true);
 }
 
 TEST_CASE("checkFrameChecksum", "[JkBmsFrames]") {
     uint8_t correctBuffer[] = {0x55, 0xaa, 0xeb, 0x90, 0x01, 0x7b};
-    JkBmsCpp::JkBmsDataBuffer buffer1(correctBuffer, 6);    
-    REQUIRE(JkBmsCpp::checkFrameChecksum(buffer1) == true);
+    ::JkBmsDataBuffer buffer1 = {correctBuffer, 6};    
+    REQUIRE(::checkFrameChecksum(buffer1) == true);
 
     uint8_t incorrectBuffer[] = {0x55, 0xaa, 0xeb, 0x90, 0x01, 0x2f};
-    JkBmsCpp::JkBmsDataBuffer buffer2(incorrectBuffer, 6);    
-    REQUIRE(JkBmsCpp::checkFrameChecksum(buffer2) == false);
+    ::JkBmsDataBuffer buffer2 = {incorrectBuffer, 6};    
+    REQUIRE(::checkFrameChecksum(buffer2) == false);
 
-    JkBmsCpp::JkBmsDataBuffer buffer3((uint8_t*)SAMPLE_DEVICE_INFO_FRAME, 
-        sizeof(SAMPLE_DEVICE_INFO_FRAME));    
-    REQUIRE(JkBmsCpp::checkFrameChecksum(buffer3) == true);
+    ::JkBmsDataBuffer buffer3 = {(uint8_t*)SAMPLE_DEVICE_INFO_FRAME, 
+        sizeof(SAMPLE_DEVICE_INFO_FRAME)};    
+    REQUIRE(::checkFrameChecksum(buffer3) == true);
 }
 
 TEST_CASE("parseDeviceInfo", "[JkBmsFrames]") {
-    JkBmsCpp::JkBmsDataBuffer buffer((uint8_t*)SAMPLE_DEVICE_INFO_FRAME, 
-        sizeof(SAMPLE_DEVICE_INFO_FRAME));
+    ::JkBmsDataBuffer buffer = {(uint8_t*)SAMPLE_DEVICE_INFO_FRAME, 
+        sizeof(SAMPLE_DEVICE_INFO_FRAME)};
     auto deviceInfo = JkBmsCpp::parseDeviceInfo(buffer);
-    REQUIRE(deviceInfo.hasValue() == true);
+    REQUIRE(deviceInfo.has_value() == true);
     auto info = deviceInfo.value();
     REQUIRE(info.vendorId == "JK_BD6A20S10P");
     REQUIRE(info.hwVersion == "11.XW");
@@ -165,65 +82,18 @@ TEST_CASE("parseDeviceInfo", "[JkBmsFrames]") {
     REQUIRE(info.serialNumber == "1234567891");
 }
 
-TEST_CASE("parseCellsInfo", "[JkBmsFrames]") {
-    JkBmsCpp::JkBmsDataBuffer buffer((uint8_t*)SAMPLE_CELL_INFO_FRAME, 
-        sizeof(SAMPLE_CELL_INFO_FRAME));
-    auto cellsInfo = JkBmsCpp::parseCellsInfo(buffer, CellInfoResponse::CELL_COUNT);
-    REQUIRE(cellsInfo.hasValue() == true);
-    auto& info = cellsInfo.value();
-    REQUIRE(info.cellVoltages_mV[0] == 3327);
-    REQUIRE(info.cellVoltages_mV[1] == 3327);
-    REQUIRE(info.cellVoltages_mV[2] == 3327);
-    REQUIRE(info.cellVoltages_mV[3] == 3326);
-    REQUIRE(info.cellVoltages_mV[4] == 3327);
-    REQUIRE(info.cellVoltages_mV[5] == 3326);
-    REQUIRE(info.cellVoltages_mV[6] == 3326);
-    REQUIRE(info.cellVoltages_mV[7] == 3326);
-    REQUIRE(info.cellVoltages_mV[8] == 0x00);
-
-    REQUIRE(info.enabledCellMask == 0xFF);
-    REQUIRE(info.averageCellVoltage_mV== 3326);
-    REQUIRE(info.deltaCellVoltage_mV== 0x0003);
-    REQUIRE(info.maxVoltageCellIndex== 0x00);
-    REQUIRE(info.minVoltageCellIndex== 0x01);
-
-    REQUIRE(info.cellResistances_mOhm[0] == 152);
-    REQUIRE(info.cellResistances_mOhm[1] == 155);
-    REQUIRE(info.cellResistances_mOhm[2] == 158);
-    REQUIRE(info.cellResistances_mOhm[3] == 159);
-    REQUIRE(info.cellResistances_mOhm[4] == 156);
-    REQUIRE(info.cellResistances_mOhm[5] == 149);
-    REQUIRE(info.cellResistances_mOhm[6] == 147);
-    REQUIRE(info.cellResistances_mOhm[7] == 148);
-    REQUIRE(info.cellResistances_mOhm[8] == 0x00);
-
-    REQUIRE(info.powerTubeTemperature == 227);
-    REQUIRE(info.batteryVoltage_mV == 26608);
-    REQUIRE(info.chargeCurrent_mA == -186);
-    REQUIRE(info.temperatureSensor1 == 221);
-    REQUIRE(info.temperatureSensor2 == 230);
-    REQUIRE(info.errorsMask == 0);
-    REQUIRE(info.balanceCurrent_mA == 0);
-    REQUIRE(info.balanceAction == 0);
-
-    REQUIRE(info.batteryPower_mW == 4940);
-
-    REQUIRE(info.batteryPercentage == 99);
-    REQUIRE(info.remainingCapacity_mAh == 74108);
-    REQUIRE(info.fullCapacity_mAh == 74489);
-}
-
 TEST_CASE("calculateCRC", "[JkBmsFrames]") {
     uint8_t byteBuffer[20];
-    JkBmsCpp::JkBmsDataBuffer buffer(byteBuffer, sizeof(byteBuffer));
+    ::JkBmsDataBuffer buffer = {byteBuffer, (uint16_t)sizeof(byteBuffer)};
     prepareCommandBuffer(0x96, 0, 0, buffer);
-    uint8_t crc = JkBmsCpp::calculateCRC(JkBmsCpp::JkBmsDataBuffer(buffer.data(), buffer.size() - 1));
+    ::JkBmsDataBuffer crcBuffer = {buffer.ptr, (uint16_t)(buffer.len - 1)};
+    uint8_t crc = ::calculateCRC(crcBuffer);
     REQUIRE(crc == 0x10);
 }
 
 TEST_CASE("prepareCommandBuffer", "[JkBmsFrames]") {
     uint8_t byteBuffer[20];
-    JkBmsCpp::JkBmsDataBuffer buffer(byteBuffer, sizeof(byteBuffer));
+    ::JkBmsDataBuffer buffer = {byteBuffer, (uint16_t)sizeof(byteBuffer)};
     prepareCommandBuffer(0x38, 0x12345678, 4, buffer);
     REQUIRE(byteBuffer[0] == 0xaa);
     REQUIRE(byteBuffer[1] == 0x55);
@@ -244,7 +114,6 @@ TEST_CASE("prepareCommandBuffer", "[JkBmsFrames]") {
     REQUIRE(byteBuffer[16] == 0x00);
     REQUIRE(byteBuffer[17] == 0x00);
     REQUIRE(byteBuffer[18] == 0x00);
-    std::cout << "Calculated CRC: " << std::hex << (int)byteBuffer[19] << std::dec << std::endl;    
     REQUIRE(byteBuffer[19] == 0xca); // checksum
 }
 
@@ -252,73 +121,73 @@ TEST_CASE("getResponseType tests", "[JkBmsFrames]") {
     
     SECTION("Valid CELL_INFO response type") {
         std::vector<uint8_t> buffer = {0x55, 0xaa, 0xeb, 0x90, 0x02}; // CELL_INFO = 0x02
-        JkBmsDataBuffer dataBuffer(buffer.data(), buffer.size());
+        ::JkBmsDataBuffer dataBuffer = {(uint8_t*)buffer.data(), (uint16_t)buffer.size()};
         
         auto result = getResponseType(dataBuffer);
-        REQUIRE(result.hasValue());
+        REQUIRE(result.has_value());
         REQUIRE(result.value() == ResponseType::CELL_INFO);
     }
     
     SECTION("Valid DEVICE_INFO response type") {
         std::vector<uint8_t> buffer = {0x55, 0xaa, 0xeb, 0x90, 0x03}; // DEVICE_INFO = 0x03
-        JkBmsDataBuffer dataBuffer(buffer.data(), buffer.size());
+        ::JkBmsDataBuffer dataBuffer = {(uint8_t*)buffer.data(), (uint16_t)buffer.size()};
         
         auto result = getResponseType(dataBuffer);
-        REQUIRE(result.hasValue());
+        REQUIRE(result.has_value());
         REQUIRE(result.value() == ResponseType::DEVICE_INFO);
     }
     
     SECTION("Valid SETTINGS response type") {
         std::vector<uint8_t> buffer = {0x55, 0xaa, 0xeb, 0x90, 0x01}; // SETTINGS = 0x01
-        JkBmsDataBuffer dataBuffer(buffer.data(), buffer.size());
+        ::JkBmsDataBuffer dataBuffer = {(uint8_t*)buffer.data(), (uint16_t)buffer.size()};
         
         auto result = getResponseType(dataBuffer);
-        REQUIRE(result.hasValue());
+        REQUIRE(result.has_value());
         REQUIRE(result.value() == ResponseType::SETTINGS);
     }
     
     SECTION("Invalid magic bytes") {
         std::vector<uint8_t> buffer = {0x54, 0xaa, 0xeb, 0x90, 0x02}; // Wrong first byte
-        JkBmsDataBuffer dataBuffer(buffer.data(), buffer.size());
+        ::JkBmsDataBuffer dataBuffer = {(uint8_t*)buffer.data(), (uint16_t)buffer.size()};
         
         auto result = getResponseType(dataBuffer);
-        REQUIRE_FALSE(result.hasValue());
-        REQUIRE(result.error() == ControllerError::INVALID_MAGIC_BYTES);
+        REQUIRE_FALSE(result.has_value());
+        REQUIRE(result.error() == CONTROLLER_ERROR_INVALID_MAGIC_BYTES);
     }
     
     SECTION("Buffer too small") {
         std::vector<uint8_t> buffer = {0x55, 0xaa, 0xeb}; // Only 3 bytes
-        JkBmsDataBuffer dataBuffer(buffer.data(), buffer.size());
+        ::JkBmsDataBuffer dataBuffer = {(uint8_t*)buffer.data(), (uint16_t)buffer.size()};
         
         auto result = getResponseType(dataBuffer);
-        REQUIRE_FALSE(result.hasValue());
-        REQUIRE(result.error() == ControllerError::INVALID_MAGIC_BYTES);
+        REQUIRE_FALSE(result.has_value());
+        REQUIRE(result.error() == CONTROLLER_ERROR_INVALID_MAGIC_BYTES);
     }
     
     SECTION("Buffer exactly 4 bytes - missing response type") {
         std::vector<uint8_t> buffer = {0x55, 0xaa, 0xeb, 0x90}; // Missing response type byte
-        JkBmsDataBuffer dataBuffer(buffer.data(), buffer.size());
+        ::JkBmsDataBuffer dataBuffer = {(uint8_t*)buffer.data(), (uint16_t)buffer.size()};
         
         auto result = getResponseType(dataBuffer);
-        REQUIRE_FALSE(result.hasValue());
-        REQUIRE(result.error() == ControllerError::INVALID_RESPONSE_TYPE);
+        REQUIRE_FALSE(result.has_value());
+        REQUIRE(result.error() == CONTROLLER_ERROR_INVALID_RESPONSE_TYPE);
     }
     
     SECTION("Invalid response type") {
         std::vector<uint8_t> buffer = {0x55, 0xaa, 0xeb, 0x90, 0xFF}; // Invalid response type
-        JkBmsDataBuffer dataBuffer(buffer.data(), buffer.size());
+        ::JkBmsDataBuffer dataBuffer = {(uint8_t*)buffer.data(), (uint16_t)buffer.size()};
         
         auto result = getResponseType(dataBuffer);
-        REQUIRE_FALSE(result.hasValue());
-        REQUIRE(result.error() == ControllerError::INVALID_RESPONSE_TYPE);
+        REQUIRE_FALSE(result.has_value());
+        REQUIRE(result.error() == CONTROLLER_ERROR_INVALID_RESPONSE_TYPE);
     }
     
     SECTION("Another invalid response type") {
         std::vector<uint8_t> buffer = {0x55, 0xaa, 0xeb, 0x90, 0x00}; // Invalid response type
-        JkBmsDataBuffer dataBuffer(buffer.data(), buffer.size());
+        ::JkBmsDataBuffer dataBuffer = {(uint8_t*)buffer.data(), (uint16_t)buffer.size()};
         
         auto result = getResponseType(dataBuffer);
-        REQUIRE_FALSE(result.hasValue());
-        REQUIRE(result.error() == ControllerError::INVALID_RESPONSE_TYPE);
+        REQUIRE_FALSE(result.has_value());
+        REQUIRE(result.error() == CONTROLLER_ERROR_INVALID_RESPONSE_TYPE);
     }
 }

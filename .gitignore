@@ -40,4 +40,5 @@
 # debug information files
 *.dwo
 build/
+build_all/
 .aider*

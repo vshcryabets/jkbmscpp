@@ -33,55 +33,90 @@ across the following platforms and architectures:
 
 ## Build instructions
 
-### Armbian
+### Prerequisites
 
-Some packages required to build sample:
+#### Armbian / Linux
 
+Some packages required to build:
+
+```bash
+sudo apt install cmake gcc g++ libdbus-cpp-dev
 ```
-sudo apt install cmake gcc libdbus-cpp-dev
-```
 
-### Building samples/simpleBleSample with CMake
+#### macOS
 
-To build the `samples/simpleBleSample` directory using CMake, follow these steps:
+CMake and a C++ compiler are required (usually included with Xcode command-line tools).
 
-1. **Navigate to the Sample Directory:**
+### Building with CMake (Library + Samples)
 
-   ```sh
-   cd samples/simpleBleSample
+The project uses a **single unified root CMake** to build the library and all samples. Follow these steps:
+
+1. **Navigate to the Project Root:**
+
+   ```bash
+   cd /path/to/jkbmscpp
    ```
 
 2. **Create a Build Directory:**
 
    It's recommended to create a separate build directory to keep the source code clean.
 
-   ```sh
+   ```bash
    mkdir build
    cd build
    ```
 
 3. **Run CMake:**
 
-   Configure the project using CMake. This will generate the necessary build files.
+   Configure the project using CMake. This will generate the necessary build files for the library and all samples.
 
-   ```sh
+   ```bash
    cmake ..
    ```
 
 4. **Build the Project:**
 
-   Compile the project using your preferred build system, such as `make`.
+   Compile the library and all samples using `make`. Optionally use parallel jobs for faster builds:
 
-   ```sh
-   make
+   ```bash
+   make                    # Sequential build
+   make -j4                # Parallel build with 4 cores (recommended)
    ```
 
-5. **Run the Executable:**
+5. **Run the Samples:**
 
-   After building, you can run the executable to test the SimpleBLE sample.
+   After building, executables are available in the build directory:
 
-   ```sh
-   ./simpleBleSample
+   ```bash
+   ./simpleBleSample           # SimpleBLE sample
+   ./uiSimpleBleSample         # UI sample with FTXUI
    ```
 
-This will build and execute the `simpleBleSample` application using CMake.
+### Build Configuration Options
+
+The root CMakeLists.txt provides several configuration options via CMake:
+
+```bash
+cmake -DCMAKE_BUILD_TYPE=Release ..    # Build type (Debug/Release)
+cmake -DUSE_STD_STRING=ON ..           # Use std::string (default: ON)
+cmake -DUSE_STATEFLOW=ON ..            # Enable StateFlow support (default: ON)
+```
+
+### Running Tests
+
+To run the test suite (if enabled):
+
+```bash
+ctest                    # Run all tests
+ctest -V                 # Verbose output
+```
+
+### Python Convenience Script
+
+Alternatively, you can use the provided Python workflow script for common build tasks:
+
+```bash
+python3 workflow_build.py --prepare  # Run cmake configure
+python3 workflow_build.py --build    # Build the project
+python3 workflow_build.py --test     # Run tests
+```
