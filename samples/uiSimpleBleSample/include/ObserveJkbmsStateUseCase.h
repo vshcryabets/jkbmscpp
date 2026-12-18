@@ -9,7 +9,9 @@ namespace JkBmsCpp {
     class ObserveJkbmsStateUseCase {
     public:
         virtual ~ObserveJkbmsStateUseCase() = default;
-        virtual flow::StateFlow<JkbmsState>* observe(const std::string& peripheralId) = 0;
+        virtual flow::StateFlow<JkbmsState>* observe(
+            BleAdapterId adapterId,
+            const std::string& peripheralId) = 0;
     };
 
     class ObserveJkbmsStateUseCaseImpl : public ObserveJkbmsStateUseCase {
@@ -21,8 +23,9 @@ namespace JkBmsCpp {
         virtual ~ObserveJkbmsStateUseCaseImpl() = default;
 
         virtual flow::StateFlow<JkbmsState>* observe(
+            BleAdapterId adapterId,
             const std::string& peripheralId) override {
-            return bleRepo.getBmsState(0, peripheralId);
+            return bleRepo.getBmsState(adapterId, peripheralId);
         }
     };
 

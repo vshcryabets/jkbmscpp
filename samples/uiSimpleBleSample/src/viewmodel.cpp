@@ -156,7 +156,9 @@ void ViewModel::handleScannedDeviceSelected(const std::string& peripheralId) {
                     );
                 });
                 
-                this->observeFlow = observeJkbmsStateUseCase.observe(peripheralId);
+                this->observeFlow = observeJkbmsStateUseCase.observe(
+                    adapterId,
+                    peripheralId);
                 this->observeFlow->subscribe(this);
                 spdlog::debug("Observation subscribed successfully: device={}", peripheralId);
             } else {

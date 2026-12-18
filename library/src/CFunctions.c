@@ -61,6 +61,14 @@ ControllerError parseCellsInfo(
     if (out == NULL) {
         return CONTROLLER_ERROR_INVALID_RESPONSE_TYPE;
     }
+    if (cellCount == 0) {
+        out->error = CONTROLLER_ERROR_INVALID_RESPONSE_TYPE;
+        return CONTROLLER_ERROR_INVALID_RESPONSE_TYPE;
+    }
+    if (cellCount > JK_BMS_STRUCTURE_CELLS_COUNT) {
+        out->error = CONTROLLER_ERROR_INVALID_RESPONSE_TYPE;
+        return CONTROLLER_ERROR_INVALID_RESPONSE_TYPE;
+    }
     if (!checkFrameStart(buffer)) {
         out->error = CONTROLLER_ERROR_INVALID_MAGIC_BYTES;
         return CONTROLLER_ERROR_INVALID_MAGIC_BYTES;

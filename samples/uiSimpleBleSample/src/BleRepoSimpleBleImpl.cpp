@@ -251,18 +251,16 @@ ConnectionResult BleRepoSimpleBleImpl::startConnection(
             .chargeCurrent_mA = 0
         };
         
-        // Create StateFlow for this device with initial state
-        auto stateFlow = std::make_shared<flow::StateFlowImpl<JkbmsState>>(initialState);
-        bmsStateFlows[key] = stateFlow;
-        
         // Create Source for this device
         auto source = std::make_unique<JkBmsSourceSimpleBleImpl>(*targetPeripheral, dumpLog);
-        bmsSources[key] = std::move(source);
         
         // Create Controller for this device
         auto controller = std::make_unique<JkBmsCpp::Controller>(dumpLog);
-        controller->start(bmsSources[key].get());
+        controller->start(source.get());
+
+        bmsSources[key] = std::move(source);
         bmsControllers[key] = std::move(controller);
+        bmsStateFlows[key] = std::make_shared<flow::StateFlowImpl<JkbmsState>>(initialState);
     }
     
     spdlog::info("Started connection to device: adapter={}, peripheral={}", adapterId, peripheralId);

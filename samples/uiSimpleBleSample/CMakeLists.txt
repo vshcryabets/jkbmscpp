@@ -33,6 +33,7 @@ target_link_libraries(
     ftxui::dom
     ftxui::component
     fmt::fmt
+    spdlog::spdlog
     )
 
 target_include_directories(uiSimpleBleSample PUBLIC 

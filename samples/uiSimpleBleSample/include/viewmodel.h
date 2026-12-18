@@ -46,12 +46,12 @@ struct ScannedDevice {
 };
 
 struct BmsInfo {
-    std::string vendorId;
-    std::string hwVersion;
-    std::string swVersion;
-    uint32_t uptimeSeconds;
-    std::string deviceName;
-    std::string serialNumber;
+    std::string vendorId = "";
+    std::string hwVersion = "";
+    std::string swVersion = "";
+    uint32_t uptimeSeconds = 0;
+    std::string deviceName = "";
+    std::string serialNumber = "";
     uint8_t chargePercentage = 0;
     uint32_t remainingCapacity_mAh = 0;
     uint32_t fullCapacity_mAh = 0;
