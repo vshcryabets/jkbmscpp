@@ -5,23 +5,14 @@
 
 ## Build & Test Commands
 
-### Building the Library
-```bash
-cd library
-mkdir build
-cd build
-cmake ..
-make
-```
+### Building the Library and Samples (Unified Root CMake)
+The project uses a **single unified root CMakeLists.txt** to build the library and all samples:
 
-### Building SimpleBLE Sample
 ```bash
-cd samples/simpleBleSample
 mkdir build
 cd build
 cmake ..
-make
-./simpleBleSample
+make -j4                 # Use 4 cores for parallel building
 ```
 
 ### Running Library Tests
@@ -30,6 +21,13 @@ Tests use Catch2 v3.5.3. Run from the build directory:
 ctest                    # Run all tests
 ctest -V                 # Verbose output
 ctest -R testJkBmsFrames # Run specific test
+```
+
+### Running Samples
+After building, executables are available in the build directory:
+```bash
+./simpleBleSample        # SimpleBLE sample
+./uiSimpleBleSample      # UI sample with FTXUI
 ```
 
 ### Python Build Workflow
@@ -80,10 +78,9 @@ The core design revolves around **Source interface abstraction**:
 ## C ABI Interface
 
 The library exposes a **C API** in `CFunctions.h` for C interoperability:
-- **`JkBmsDataBuffer_C`** - Opaque data buffer: `{uint8_t* ptr, uint16_t len}`
 - **`UuidStr`** - Alias for `char[37]` (UUID string representation)
 - **Error enums**: `ControllerError` and `SourceError` defined in C-compatible form
-- **Parse/frame functions** - Accept `JkBmsDataBuffer_C` by value for frame parsing and validation
+- **Parse/frame functions** - Accept C-compatible parameters for frame parsing and validation
 - Call signatures use `extern "C"` block for C++ compatibility
 
 This allows the core parsing and frame validation logic to be called from C, Rust FFI, or other languages.
@@ -107,7 +104,7 @@ Always check `has_value()` before accessing `.value()`.
 ### Memory & String Handling
 - The library supports configurable string representation via CMake option `USE_STD_STRING` (default: ON)
 - When ON, uses `std::string` and `std::vector`; when OFF, uses custom `JkBmsString` and `JkBmsBuffer` for embedded environments
-- All public APIs use the abstracted types (`JkBmsString`, `JkBmsDataBuffer`) for portability
+- All public APIs use the abstracted types (`JkBmsString`, `JkBmsBuffer`) for portability
 
 ### Naming Conventions
 - Class names are `PascalCase` (e.g., `Controller`, `CellInfoResponse`)
